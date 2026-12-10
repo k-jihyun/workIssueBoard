@@ -1,0 +1,15 @@
+# 프로젝트 규칙
+- 요구사항은 docs/requirements.md를 기준으로 하고, 문서에 없는 기능은 임의로 추가하지 않는다
+- 기술 스택: Java 21, Spring Boot 4.1, Maven, MyBatis, Thymeleaf, Oracle XE
+- 구조: Controller / Service / Mapper(XML) 분리, 업무 규칙은 Service에 둔다
+- 패키지: com.jihyun.workissueboard.task (기능별로 하위에 controller, service, mapper, dto)
+- DB: Oracle 문법 사용, 문자열 컬럼은 VARCHAR2(n CHAR), 날짜는 SYSDATE, 예약어는 컬럼명으로 쓰지 않는다
+- 네이밍
+  - Java: 클래스 PascalCase(Task, TaskController), 변수·메서드 camelCase
+  - DB: 테이블·컬럼 대문자 스네이크 (TASK, TASK_COMMENT, CREATED_AT)
+  - MyBatis 매퍼 XML: src/main/resources/mapper/
+  - Thymeleaf: templates/task/ 아래, 파일명 소문자_언더바 (task_list.html)
+  - 정적 파일: static/css, static/js. CSS 클래스는 소문자_언더바, JS 변수·함수는 camelCase
+  - URL: /tasks, /tasks/{id}
+- 접속 정보와 비밀번호, 업로드 경로는 application-local.properties에만 둔다
+- 한 번에 한 기능씩 구현하고, 변경한 파일 목록을 알려준다
