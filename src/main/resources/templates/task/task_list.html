@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>업무 목록</title>
+</head>
+<body>
+<main>
+    <h1>업무 목록</h1>
+    <p>전체 <span th:text="${totalCount}">0</span>건</p>
+
+    <table>
+        <thead>
+        <tr>
+            <th scope="col">제목</th>
+            <th scope="col">요청자</th>
+            <th scope="col">담당자</th>
+            <th scope="col">우선순위</th>
+            <th scope="col">상태</th>
+            <th scope="col">진행률</th>
+            <th scope="col">등록일</th>
+            <th scope="col">수정일</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(tasks)}">
+            <td colspan="8">등록된 업무가 없습니다.</td>
+        </tr>
+        <tr th:each="task : ${tasks}">
+            <td th:text="${task.title}">업무 제목</td>
+            <td th:text="${task.requesterName}">요청자 이름</td>
+            <td th:text="${task.assigneeName}">담당자 이름</td>
+            <td th:text="${task.priority}">보통</td>
+            <td th:text="${task.taskStatus}">진행중</td>
+            <td th:text="|${task.progress}%|">0%</td>
+            <td th:text="${task.createdAtDisplay}"></td>
+            <td th:text="${task.updatedAtDisplay}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav th:if="${totalPages > 1}" aria-label="업무 목록 페이지">
+        <a th:if="${currentPage > 1}"
+           th:href="@{/tasks(page=${currentPage - 1})}">이전</a>
+        <span th:text="|${currentPage} / ${totalPages}|">1 / 1</span>
+        <a th:if="${currentPage < totalPages}"
+           th:href="@{/tasks(page=${currentPage + 1})}">다음</a>
+    </nav>
+</main>
+</body>
+</html>

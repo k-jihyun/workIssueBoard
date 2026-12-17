@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jihyun.workissueboard.task.mapper.TaskMapper">
+
+    <resultMap id="taskResultMap" type="com.jihyun.workissueboard.task.dto.Task">
+        <id property="taskId" column="TASK_ID"/>
+        <result property="title" column="TITLE"/>
+        <result property="requesterName" column="REQUESTER_NAME"/>
+        <result property="assigneeName" column="ASSIGNEE_NAME"/>
+        <result property="priority" column="PRIORITY"/>
+        <result property="taskStatus" column="TASK_STATUS"/>
+        <result property="progress" column="PROGRESS"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="updatedAt" column="UPDATED_AT"/>
+    </resultMap>
+
+    <select id="countTasks" resultType="int">
+        SELECT COUNT(*)
+        FROM TASK
+    </select>
+
+    <select id="findTasks" resultMap="taskResultMap">
+        SELECT
+            T.TASK_ID,
+            T.TITLE,
+            REQUESTER.EMPLOYEE_NAME AS REQUESTER_NAME,
+            ASSIGNEE.EMPLOYEE_NAME AS ASSIGNEE_NAME,
+            T.PRIORITY,
+            T.TASK_STATUS,
+            T.PROGRESS,
+            T.CREATED_AT,
+            T.UPDATED_AT
+        FROM TASK T
+        JOIN EMPLOYEE REQUESTER
+            ON REQUESTER.EMPLOYEE_ID = T.REQUESTER_ID
+        JOIN EMPLOYEE ASSIGNEE
+            ON ASSIGNEE.EMPLOYEE_ID = T.ASSIGNEE_ID
+        ORDER BY T.UPDATED_AT DESC, T.TASK_ID DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{pageSize} ROWS ONLY
+    </select>
+</mapper>
