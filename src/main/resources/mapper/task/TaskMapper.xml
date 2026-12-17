@@ -21,6 +21,27 @@
         FROM TASK
     </select>
 
+    <insert id="insertTask" parameterType="com.jihyun.workissueboard.task.dto.TaskForm">
+        INSERT INTO TASK (
+            TITLE,
+            CONTENT,
+            REQUESTER_ID,
+            ASSIGNEE_ID,
+            PRIORITY,
+            CREATED_AT,
+            UPDATED_AT
+        )
+        VALUES (
+            #{title},
+            #{content},
+            #{requesterId},
+            #{assigneeId},
+            #{priority},
+            SYSDATE,
+            SYSDATE
+        )
+    </insert>
+
     <select id="findTasks" resultMap="taskResultMap">
         SELECT
             T.TASK_ID,

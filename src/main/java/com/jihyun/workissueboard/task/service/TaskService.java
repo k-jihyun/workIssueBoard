@@ -1,19 +1,26 @@
 package com.jihyun.workissueboard.task.service;
 
 import com.jihyun.workissueboard.task.dto.Task;
+import com.jihyun.workissueboard.task.dto.Employee;
+import com.jihyun.workissueboard.task.dto.TaskForm;
+import com.jihyun.workissueboard.task.mapper.EmployeeMapper;
 import com.jihyun.workissueboard.task.mapper.TaskMapper;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 
 @Service
 public class TaskService {
 
     private static final int PAGE_SIZE = 9;
+    private static final Set<String> PRIORITIES = Set.of("긴급", "보통", "낮음");
 
     private final TaskMapper taskMapper;
+    private final EmployeeMapper employeeMapper;
 
-    public TaskService(TaskMapper taskMapper) {
+    public TaskService(TaskMapper taskMapper, EmployeeMapper employeeMapper) {
         this.taskMapper = taskMapper;
+        this.employeeMapper = employeeMapper;
     }
 
     public TaskPage getTaskPage(int requestedPage) {
@@ -24,6 +31,57 @@ public class TaskService {
 
         List<Task> tasks = taskMapper.findTasks(offset, PAGE_SIZE);
         return new TaskPage(tasks, page, totalPages, totalCount);
+    }
+
+    public List<Employee> getSelectableEmployees() {
+        return employeeMapper.findActiveEmployees();
+    }
+
+    public void createTask(TaskForm taskForm) {
+        validateText(taskForm.getTitle(), 100, "title", "제목은 필수이며 100자 이내로 입력해 주세요.");
+        validateText(taskForm.getContent(), 1000, "content", "내용은 1000자 이내로 입력해 주세요.");
+
+        if (taskForm.getPriority() == null || taskForm.getPriority().isBlank()) {
+            taskForm.setPriority("보통");
+        } else if (!PRIORITIES.contains(taskForm.getPriority())) {
+            throw new TaskRegistrationException("priority", "우선순위를 다시 선택해 주세요.");
+        }
+
+        validateActiveEmployee(taskForm.getRequesterId(), "requesterId", "요청자를 선택해 주세요.");
+        validateActiveEmployee(taskForm.getAssigneeId(), "assigneeId", "담당자를 선택해 주세요.");
+
+        taskMapper.insertTask(taskForm);
+    }
+
+    private void validateText(String value, int maxLength, String field, String message) {
+        if ("title".equals(field) && (value == null || value.isBlank())) {
+            throw new TaskRegistrationException(field, message);
+        }
+        if (value != null && value.length() > maxLength) {
+            throw new TaskRegistrationException(field, message);
+        }
+    }
+
+    private void validateActiveEmployee(Long employeeId, String field, String message) {
+        if (employeeId == null || employeeMapper.countActiveById(employeeId) == 0) {
+            throw new TaskRegistrationException(field, message);
+        }
+    }
+
+    public static class TaskRegistrationException extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        private final String field;
+
+        public TaskRegistrationException(String field, String message) {
+            super(message);
+            this.field = field;
+        }
+
+        public String getField() {
+            return field;
+        }
     }
 
     public record TaskPage(List<Task> tasks, int page, int totalPages, int totalCount) {

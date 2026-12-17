@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jihyun.workissueboard.task.mapper.EmployeeMapper">
+
+    <resultMap id="employeeResultMap" type="com.jihyun.workissueboard.task.dto.Employee">
+        <id property="employeeId" column="EMPLOYEE_ID"/>
+        <result property="employeeName" column="EMPLOYEE_NAME"/>
+        <result property="teamName" column="TEAM_NAME"/>
+    </resultMap>
+
+    <select id="findActiveEmployees" resultMap="employeeResultMap">
+        SELECT EMPLOYEE_ID, EMPLOYEE_NAME, TEAM_NAME
+        FROM EMPLOYEE
+        WHERE RESIGNED_YN = 'N'
+        ORDER BY EMPLOYEE_NAME, EMPLOYEE_ID
+    </select>
+
+    <select id="countActiveById" resultType="int">
+        SELECT COUNT(*)
+        FROM EMPLOYEE
+        WHERE EMPLOYEE_ID = #{employeeId}
+          AND RESIGNED_YN = 'N'
+    </select>
+</mapper>

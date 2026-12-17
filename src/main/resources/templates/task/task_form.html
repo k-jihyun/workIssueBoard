@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>업무 등록</title>
+</head>
+<body>
+<main>
+    <h1>업무 등록</h1>
+
+    <form id="taskForm" th:action="@{/tasks}" th:object="${taskForm}" method="post" novalidate>
+        <div>
+            <label for="title">제목</label>
+            <input id="title" type="text" th:field="*{title}" maxlength="100" required>
+            <p id="titleError" role="alert"
+               th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+            <p id="titleError" role="alert" th:unless="${#fields.hasErrors('title')}"></p>
+        </div>
+
+        <div>
+            <label for="content">내용</label>
+            <textarea id="content" th:field="*{content}" maxlength="1000"></textarea>
+            <p id="contentError" role="alert"
+               th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
+            <p id="contentError" role="alert" th:unless="${#fields.hasErrors('content')}"></p>
+        </div>
+
+        <div>
+            <label for="requesterName">요청자</label>
+            <input id="requesterName" type="text" th:field="*{requesterName}" readonly required tabindex="0">
+            <input type="hidden" th:field="*{requesterId}">
+            <p id="requesterError" role="alert"
+               th:if="${#fields.hasErrors('requesterId')}" th:errors="*{requesterId}"></p>
+            <p id="requesterError" role="alert" th:unless="${#fields.hasErrors('requesterId')}"></p>
+        </div>
+
+        <div>
+            <label for="assigneeName">담당자</label>
+            <input id="assigneeName" type="text" th:field="*{assigneeName}" readonly required tabindex="0">
+            <input type="hidden" th:field="*{assigneeId}">
+            <p id="assigneeError" role="alert"
+               th:if="${#fields.hasErrors('assigneeId')}" th:errors="*{assigneeId}"></p>
+            <p id="assigneeError" role="alert" th:unless="${#fields.hasErrors('assigneeId')}"></p>
+        </div>
+
+        <div>
+            <label for="priority">우선순위</label>
+            <select id="priority" th:field="*{priority}">
+                <option value="긴급">긴급</option>
+                <option value="보통">보통</option>
+                <option value="낮음">낮음</option>
+            </select>
+            <p th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></p>
+        </div>
+
+        <button type="submit">등록</button>
+        <a th:href="@{/tasks}">취소</a>
+    </form>
+
+    <dialog id="employeeDialog" aria-labelledby="employeeDialogTitle">
+        <h2 id="employeeDialogTitle">사원 선택</h2>
+        <details th:each="team : ${employeeGroups}">
+            <summary th:text="${team.key}">팀 이름</summary>
+            <ul>
+                <li th:each="employee : ${team.value}">
+                    <button type="button"
+                            class="employee_option"
+                            th:attr="data-employee-id=${employee.employeeId},data-employee-name=${employee.employeeName}"
+                            th:text="${employee.employeeName}">
+                        사원 이름
+                    </button>
+                </li>
+            </ul>
+        </details>
+        <p th:if="${#maps.isEmpty(employeeGroups)}">선택 가능한 재직 사원이 없습니다.</p>
+        <form method="dialog">
+            <button type="submit">닫기</button>
+        </form>
+    </dialog>
+</main>
+<script th:src="@{/js/task_form.js}" defer></script>
+</body>
+</html>
