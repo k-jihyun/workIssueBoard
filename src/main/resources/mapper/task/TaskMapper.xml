@@ -16,11 +16,13 @@
         <result property="updatedAt" column="UPDATED_AT"/>
     </resultMap>
 
+    <!-- 전체 업무 건수 조회 -->
     <select id="countTasks" resultType="int">
         SELECT COUNT(*)
         FROM TASK
     </select>
 
+    <!-- 업무 신규 등록 -->
     <insert id="insertTask" parameterType="com.jihyun.workissueboard.task.dto.TaskForm">
         INSERT INTO TASK (
             TITLE,
@@ -42,6 +44,7 @@
         )
     </insert>
 
+    <!-- 수정일 최신순 업무 목록 페이징 -->
     <select id="findTasks" resultMap="taskResultMap">
         SELECT
             T.TASK_ID,

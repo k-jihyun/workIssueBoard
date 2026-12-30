@@ -2,24 +2,30 @@ const employeeDialog = document.getElementById("employeeDialog");
 const taskForm = document.getElementById("taskForm");
 let activeEmployeeField = "";
 
+// 사원 선택 대화상자 열기
 function openEmployeeDialog(fieldName) {
     activeEmployeeField = fieldName;
     employeeDialog.showModal();
 }
 
+// 입력 필드 오류 메시지 설정
 function setFieldError(fieldName, message) {
     document.getElementById(`${fieldName}Error`).textContent = message;
 }
 
+// 요청자 입력란 클릭 시 사원 선택 대화상자 열기
 document.getElementById("requesterName").addEventListener("click", () => {
     openEmployeeDialog("requester");
 });
 
+// 담당자 입력란 클릭 시 사원 선택 대화상자 열기
 document.getElementById("assigneeName").addEventListener("click", () => {
     openEmployeeDialog("assignee");
 });
 
+// 요청자·담당자 입력란 키보드 선택 동작 연결
 ["requesterName", "assigneeName"].forEach((inputId) => {
+    // 키보드 입력 시 사원 선택 대화상자 열기
     document.getElementById(inputId).addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -28,7 +34,9 @@ document.getElementById("assigneeName").addEventListener("click", () => {
     });
 });
 
+// 사원 선택 항목 선택 동작 연결
 document.querySelectorAll(".employee_option").forEach((option) => {
+    // 선택 사원 정보 입력란 반영
     option.addEventListener("click", () => {
         document.getElementById(`${activeEmployeeField}Id`).value = option.dataset.employeeId;
         document.getElementById(`${activeEmployeeField}Name`).value = option.dataset.employeeName;
@@ -37,6 +45,7 @@ document.querySelectorAll(".employee_option").forEach((option) => {
     });
 });
 
+// 업무 등록 입력값 검사 및 오류 표시
 taskForm.addEventListener("submit", (event) => {
     const title = document.getElementById("title");
     const content = document.getElementById("content");

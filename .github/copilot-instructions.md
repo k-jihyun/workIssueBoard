@@ -13,3 +13,7 @@
   - URL: /tasks, /tasks/{id}
 - 접속 정보와 비밀번호, 업로드 경로는 application-local.properties에만 둔다
 - 한 번에 한 기능씩 구현하고, 변경한 파일 목록을 알려준다
+- 주석은 메서드·함수·Mapper XML 쿼리 위에 짧은 한글 명사형 한 줄로 작성한다
+  - Java: `/** 목록 페이징 */`
+  - JavaScript: `// 사원 선택 대화상자 열기`
+  - Mapper XML: `<!-- 업무 목록 조회 -->`

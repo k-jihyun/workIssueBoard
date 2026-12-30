@@ -27,6 +27,7 @@ class TaskServiceTest {
     @InjectMocks
     private TaskService taskService;
 
+    /** 재직 사원 업무 등록 및 기본 우선순위 적용 */
     @Test
     void createTaskDefaultsPriorityAndInsertsWhenEmployeesAreActive() {
         TaskForm taskForm = validTaskForm();
@@ -40,6 +41,7 @@ class TaskServiceTest {
         verify(taskMapper).insertTask(taskForm);
     }
 
+    /** 퇴사 사원 업무 등록 거부 */
     @Test
     void createTaskRejectsResignedEmployee() {
         TaskForm taskForm = validTaskForm();
@@ -49,6 +51,7 @@ class TaskServiceTest {
         verify(taskMapper, never()).insertTask(taskForm);
     }
 
+    /** 제목 최대 길이 초과 시 등록 거부 */
     @Test
     void createTaskRejectsTitleOverLimit() {
         TaskForm taskForm = validTaskForm();
@@ -58,6 +61,7 @@ class TaskServiceTest {
         verify(taskMapper, never()).insertTask(taskForm);
     }
 
+    /** 내용 최대 길이 초과 시 등록 거부 */
     @Test
     void createTaskRejectsContentOverLimit() {
         TaskForm taskForm = validTaskForm();
@@ -67,6 +71,7 @@ class TaskServiceTest {
         verify(taskMapper, never()).insertTask(taskForm);
     }
 
+    /** 유효한 업무 등록 정보 생성 */
     private TaskForm validTaskForm() {
         TaskForm taskForm = new TaskForm();
         taskForm.setTitle("업무 등록 테스트");

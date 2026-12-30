@@ -18,11 +18,13 @@ public class TaskService {
     private final TaskMapper taskMapper;
     private final EmployeeMapper employeeMapper;
 
+    /** 업무·사원 매퍼 주입 */
     public TaskService(TaskMapper taskMapper, EmployeeMapper employeeMapper) {
         this.taskMapper = taskMapper;
         this.employeeMapper = employeeMapper;
     }
 
+    /** 요청 페이지의 업무 목록 조회 */
     public TaskPage getTaskPage(int requestedPage) {
         int totalCount = taskMapper.countTasks();
         int totalPages = Math.max(1, (int) Math.ceil((double) totalCount / PAGE_SIZE));
@@ -33,10 +35,12 @@ public class TaskService {
         return new TaskPage(tasks, page, totalPages, totalCount);
     }
 
+    /** 선택 가능한 재직 사원 목록 조회 */
     public List<Employee> getSelectableEmployees() {
         return employeeMapper.findActiveEmployees();
     }
 
+    /** 업무 등록 정보 검증 및 저장 */
     public void createTask(TaskForm taskForm) {
         validateText(taskForm.getTitle(), 100, "title", "제목은 필수이며 100자 이내로 입력해 주세요.");
         validateText(taskForm.getContent(), 1000, "content", "내용은 1000자 이내로 입력해 주세요.");
@@ -53,6 +57,7 @@ public class TaskService {
         taskMapper.insertTask(taskForm);
     }
 
+    /** 입력 문자열 필수 여부 및 최대 길이 검증 */
     private void validateText(String value, int maxLength, String field, String message) {
         if ("title".equals(field) && (value == null || value.isBlank())) {
             throw new TaskRegistrationException(field, message);
@@ -62,6 +67,7 @@ public class TaskService {
         }
     }
 
+    /** 사원 재직 여부 확인 */
     private void validateActiveEmployee(Long employeeId, String field, String message) {
         if (employeeId == null || employeeMapper.countActiveById(employeeId) == 0) {
             throw new TaskRegistrationException(field, message);
@@ -74,11 +80,13 @@ public class TaskService {
 
         private final String field;
 
+        /** 입력 오류 필드 및 안내 메시지 보관 */
         public TaskRegistrationException(String field, String message) {
             super(message);
             this.field = field;
         }
 
+        /** 오류 입력 필드명 반환 */
         public String getField() {
             return field;
         }

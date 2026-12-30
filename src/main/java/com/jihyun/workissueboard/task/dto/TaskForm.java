@@ -25,58 +25,72 @@ public class TaskForm {
 
     private String priority = "보통";
 
+    /** 업무 제목 반환 */
     public String getTitle() {
         return title;
     }
 
+    /** 업무 제목 설정 */
     public void setTitle(String title) {
         this.title = title;
     }
 
+    /** 업무 내용 반환 */
     public String getContent() {
         return content;
     }
 
+    /** 업무 내용 설정 */
     public void setContent(String content) {
         this.content = content;
     }
 
+    /** 요청자 식별자 반환 */
     public Long getRequesterId() {
         return requesterId;
     }
 
+    /** 요청자 식별자 설정 */
     public void setRequesterId(Long requesterId) {
         this.requesterId = requesterId;
     }
 
+    /** 요청자 이름 반환 */
     public String getRequesterName() {
         return requesterName;
     }
 
+    /** 요청자 이름 설정 */
     public void setRequesterName(String requesterName) {
         this.requesterName = requesterName;
     }
 
+    /** 담당자 식별자 반환 */
     public Long getAssigneeId() {
         return assigneeId;
     }
 
+    /** 담당자 식별자 설정 */
     public void setAssigneeId(Long assigneeId) {
         this.assigneeId = assigneeId;
     }
 
+    /** 담당자 이름 반환 */
     public String getAssigneeName() {
         return assigneeName;
     }
 
+    /** 담당자 이름 설정 */
     public void setAssigneeName(String assigneeName) {
         this.assigneeName = assigneeName;
     }
 
+    /** 업무 우선순위 반환 */
     public String getPriority() {
         return priority;
     }
 
+    /** 업무 우선순위 설정 */
     public void setPriority(String priority) {
         this.priority = priority;
     }

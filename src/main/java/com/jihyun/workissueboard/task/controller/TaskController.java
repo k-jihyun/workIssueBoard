@@ -23,10 +23,12 @@ public class TaskController {
 
     private final TaskService taskService;
 
+    /** 업무 서비스 주입 */
     public TaskController(TaskService taskService) {
         this.taskService = taskService;
     }
 
+    /** 업무 목록 페이지 표시 */
     @GetMapping("/tasks")
     public String getTasks(@RequestParam(defaultValue = "1") int page, Model model) {
         TaskPage taskPage = taskService.getTaskPage(page);
@@ -37,6 +39,7 @@ public class TaskController {
         return "task/task_list";
     }
 
+    /** 업무 등록 화면 표시 */
     @GetMapping("/tasks/new")
     public String showCreateForm(Model model) {
         model.addAttribute("taskForm", new TaskForm());
@@ -44,6 +47,7 @@ public class TaskController {
         return "task/task_form";
     }
 
+    /** 업무 등록 및 결과 화면 이동 */
     @PostMapping("/tasks")
     public String createTask(
             @Valid @ModelAttribute("taskForm") TaskForm taskForm,
@@ -65,6 +69,7 @@ public class TaskController {
         return "redirect:/tasks";
     }
 
+    /** 등록 화면용 사원 그룹 조회 */
     private void addSelectableEmployees(Model model) {
         Map<String, List<Employee>> employeeGroups = taskService.getSelectableEmployees().stream()
                 .collect(Collectors.groupingBy(

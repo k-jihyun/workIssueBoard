@@ -18,6 +18,7 @@ class DatabaseConnectionTest {
     @Autowired
     private DataSource dataSource;
 
+    /** 데이터베이스 연결 및 기본 조회문 실행 확인 */
     @Test
     void connectsToDatabaseAndExecutesSelectOne() throws Exception {
         try (Connection connection = dataSource.getConnection();

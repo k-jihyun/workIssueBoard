@@ -9,9 +9,12 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface TaskMapper {
 
+    /** 전체 업무 건수 조회 */
     int countTasks();
 
+    /** 지정 범위 업무 목록 조회 */
     List<Task> findTasks(@Param("offset") int offset, @Param("pageSize") int pageSize);
 
+    /** 업무 신규 등록 */
     int insertTask(TaskForm taskForm);
 }
