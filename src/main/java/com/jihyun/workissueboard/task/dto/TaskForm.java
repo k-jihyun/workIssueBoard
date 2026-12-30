@@ -25,6 +25,8 @@ public class TaskForm {
 
     private String priority = "보통";
 
+    private String taskStatus;
+
     /** 업무 제목 반환 */
     public String getTitle() {
         return title;
@@ -93,5 +95,15 @@ public class TaskForm {
     /** 업무 우선순위 설정 */
     public void setPriority(String priority) {
         this.priority = priority;
+    }
+
+    /** 업무 상태 반환 */
+    public String getTaskStatus() {
+        return taskStatus;
+    }
+
+    /** 업무 상태 설정 */
+    public void setTaskStatus(String taskStatus) {
+        this.taskStatus = taskStatus;
     }
 }

@@ -78,6 +78,9 @@ public class TaskController {
             HttpServletResponse response) {
         return taskService.getTaskFormById(taskId)
                 .map(taskForm -> {
+                    if ("완료".equals(taskForm.getTaskStatus())) {
+                        return showReadOnlyTask(taskId, model, response, "완료된 업무는 수정할 수 없습니다.");
+                    }
                     model.addAttribute("taskForm", taskForm);
                     addEditFormAttributes(model, taskId);
                     return "task/task_form";
@@ -119,6 +122,9 @@ public class TaskController {
         if (existingTaskForm.isEmpty()) {
             return showTaskNotFound(response);
         }
+        if ("완료".equals(existingTaskForm.get().getTaskStatus())) {
+            return showReadOnlyTask(taskId, model, response, "완료된 업무는 수정할 수 없습니다.");
+        }
         taskForm.setRequesterName(existingTaskForm.get().getRequesterName());
 
         if (bindingResult.hasErrors()) {
@@ -128,7 +134,7 @@ public class TaskController {
 
         try {
             if (!taskService.updateTask(taskId, taskForm)) {
-                return showTaskNotFound(response);
+                return showReadOnlyTask(taskId, model, response, "완료된 업무는 수정할 수 없습니다.");
             }
         } catch (TaskRegistrationException exception) {
             bindingResult.rejectValue(exception.getField(), "task.invalid", exception.getMessage());
@@ -137,6 +143,34 @@ public class TaskController {
         }
 
         return "redirect:/tasks/" + taskId;
+    }
+
+    /** 업무 완료 요청 처리 */
+    @PostMapping("/tasks/{taskId}/complete")
+    public String completeTask(
+            @PathVariable Long taskId,
+            Model model,
+            HttpServletResponse response) {
+        if (taskService.completeTask(taskId)) {
+            return "redirect:/tasks/" + taskId;
+        }
+        return showReadOnlyTask(taskId, model, response, "이미 완료된 업무입니다.");
+    }
+
+    /** 완료 업무 상세 화면과 안내 표시 */
+    private String showReadOnlyTask(
+            Long taskId,
+            Model model,
+            HttpServletResponse response,
+            String message) {
+        return taskService.getTaskById(taskId)
+                .map(task -> {
+                    response.setStatus(HttpStatus.CONFLICT.value());
+                    model.addAttribute("task", task);
+                    model.addAttribute("message", message);
+                    return "task/task_detail";
+                })
+                .orElseGet(() -> showTaskNotFound(response));
     }
 
     /** 수정 화면 모델에 기존 화면 상태 추가 */

@@ -89,6 +89,11 @@ public class TaskService {
         return taskMapper.updateTask(taskId, taskForm) == 1;
     }
 
+    /** 진행 중 업무 완료 처리 */
+    public boolean completeTask(Long taskId) {
+        return taskMapper.completeTask(taskId) == 1;
+    }
+
     /** 입력 문자열 필수 여부 및 최대 길이 검증 */
     private void validateText(String value, int maxLength, String field, String message) {
         if ("title".equals(field) && (value == null || value.isBlank())) {

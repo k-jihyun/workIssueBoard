@@ -1,6 +1,7 @@
 package com.jihyun.workissueboard.task.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
@@ -122,5 +123,22 @@ class TaskServiceTest {
         assertThrows(TaskService.TaskRegistrationException.class,
                 () -> taskService.updateTask(7L, taskForm));
         verify(taskMapper, never()).updateTask(7L, taskForm);
+    }
+
+    /** 진행 중 업무 완료 처리 */
+    @Test
+    void completeTaskReturnsTrueWhenTaskIsCompleted() {
+        when(taskMapper.completeTask(7L)).thenReturn(1);
+
+        assertTrue(taskService.completeTask(7L));
+        verify(taskMapper).completeTask(7L);
+    }
+
+    /** 완료된 업무의 중복 완료 요청 거부 */
+    @Test
+    void completeTaskReturnsFalseWhenTaskIsNotInProgress() {
+        when(taskMapper.completeTask(7L)).thenReturn(0);
+
+        assertFalse(taskService.completeTask(7L));
     }
 }

@@ -9,9 +9,15 @@
 <body>
 <main>
     <h1 th:text="${task.title}">업무 제목</h1>
+    <p role="alert" th:if="${message}" th:text="${message}"></p>
     <p>
-        <a th:href="@{/tasks/{taskId}/edit(taskId=${task.taskId})}">수정</a>
+        <a th:if="${task.taskStatus == '진행중'}"
+           th:href="@{/tasks/{taskId}/edit(taskId=${task.taskId})}">수정</a>
     </p>
+    <form th:if="${task.taskStatus == '진행중'}"
+          th:action="@{/tasks/{taskId}/complete(taskId=${task.taskId})}" method="post">
+        <button type="submit">완료 처리</button>
+    </form>
     <form th:action="@{/tasks}" method="get">
         <button type="submit">목록으로</button>
     </form>

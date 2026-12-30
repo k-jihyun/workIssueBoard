@@ -53,7 +53,8 @@
             REQUESTER.EMPLOYEE_NAME AS REQUESTER_NAME,
             T.ASSIGNEE_ID,
             ASSIGNEE.EMPLOYEE_NAME AS ASSIGNEE_NAME,
-            T.PRIORITY
+            T.PRIORITY,
+            T.TASK_STATUS
         FROM TASK T
         JOIN EMPLOYEE REQUESTER
             ON REQUESTER.EMPLOYEE_ID = T.REQUESTER_ID
@@ -93,6 +94,17 @@
             PRIORITY = #{taskForm.priority},
             UPDATED_AT = SYSDATE
         WHERE TASK_ID = #{taskId}
+          AND TASK_STATUS = '진행중'
+    </update>
+
+    <!-- 진행 중 업무 완료 처리 -->
+    <update id="completeTask">
+        UPDATE TASK
+        SET TASK_STATUS = '완료',
+            PROGRESS = 100,
+            UPDATED_AT = SYSDATE
+        WHERE TASK_ID = #{taskId}
+          AND TASK_STATUS = '진행중'
     </update>
 
     <!-- 수정일 최신순 업무 목록 페이징 -->

@@ -2,6 +2,8 @@ package com.jihyun.workissueboard.task.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.jihyun.workissueboard.task.dto.Task;
@@ -17,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
+import org.springframework.validation.BeanPropertyBindingResult;
 
 @ExtendWith(MockitoExtension.class)
 class TaskControllerTest {
@@ -90,9 +93,72 @@ class TaskControllerTest {
         when(taskService.updateTask(7L, taskForm)).thenReturn(true);
 
         String viewName = taskController.updateTask(
-                7L, taskForm, new org.springframework.validation.BeanPropertyBindingResult(taskForm, "taskForm"),
+                7L, taskForm, new BeanPropertyBindingResult(taskForm, "taskForm"),
                 new ExtendedModelMap(), new MockHttpServletResponse());
 
         assertEquals("redirect:/tasks/7", viewName);
+    }
+
+    /** 완료된 업무의 수정 화면 접근 차단 */
+    @Test
+    void showEditFormBlocksCompletedTask() {
+        TaskForm taskForm = new TaskForm();
+        taskForm.setTaskStatus("완료");
+        Task task = new Task();
+        when(taskService.getTaskFormById(7L)).thenReturn(Optional.of(taskForm));
+        when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        Model model = new ExtendedModelMap();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        String viewName = taskController.showEditForm(7L, model, response);
+
+        assertEquals("task/task_detail", viewName);
+        assertEquals(409, response.getStatus());
+        assertEquals("완료된 업무는 수정할 수 없습니다.", model.getAttribute("message"));
+    }
+
+    /** 완료된 업무의 저장 요청 차단 */
+    @Test
+    void updateTaskBlocksCompletedTask() {
+        TaskForm existingTaskForm = new TaskForm();
+        existingTaskForm.setTaskStatus("완료");
+        Task task = new Task();
+        when(taskService.getTaskFormById(7L)).thenReturn(Optional.of(existingTaskForm));
+        when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        TaskForm submittedTaskForm = new TaskForm();
+
+        String viewName = taskController.updateTask(
+                7L, submittedTaskForm, new BeanPropertyBindingResult(submittedTaskForm, "taskForm"),
+                new ExtendedModelMap(), response);
+
+        assertEquals("task/task_detail", viewName);
+        assertEquals(409, response.getStatus());
+        verify(taskService, never()).updateTask(7L, submittedTaskForm);
+    }
+
+    /** 업무 완료 요청 성공 후 상세 화면으로 이동 */
+    @Test
+    void completeTaskRedirectsAfterSuccessfulCompletion() {
+        when(taskService.completeTask(7L)).thenReturn(true);
+
+        assertEquals("redirect:/tasks/7", taskController.completeTask(
+                7L, new ExtendedModelMap(), new MockHttpServletResponse()));
+    }
+
+    /** 이미 완료된 업무의 재완료 요청 안내 */
+    @Test
+    void completeTaskDisplaysNoticeWhenAlreadyCompleted() {
+        Task task = new Task();
+        when(taskService.completeTask(7L)).thenReturn(false);
+        when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        Model model = new ExtendedModelMap();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        String viewName = taskController.completeTask(7L, model, response);
+
+        assertEquals("task/task_detail", viewName);
+        assertEquals(409, response.getStatus());
+        assertEquals("이미 완료된 업무입니다.", model.getAttribute("message"));
     }
 }
