@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.when;
 
 import com.jihyun.workissueboard.task.dto.Task;
+import com.jihyun.workissueboard.task.dto.TaskForm;
 import com.jihyun.workissueboard.task.service.TaskService;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,5 +52,47 @@ class TaskControllerTest {
 
         assertEquals("task/task_not_found", viewName);
         assertEquals(404, response.getStatus());
+    }
+
+    /** 기존 업무 정보가 채워진 수정 화면 표시 */
+    @Test
+    void showEditFormReturnsPopulatedForm() {
+        TaskForm taskForm = new TaskForm();
+        taskForm.setTitle("기존 제목");
+        Model model = new ExtendedModelMap();
+        when(taskService.getTaskFormById(7L)).thenReturn(Optional.of(taskForm));
+        when(taskService.getSelectableEmployees()).thenReturn(List.of());
+
+        String viewName = taskController.showEditForm(7L, model, new MockHttpServletResponse());
+
+        assertEquals("task/task_form", viewName);
+        assertSame(taskForm, model.getAttribute("taskForm"));
+        assertEquals(true, model.getAttribute("editMode"));
+    }
+
+    /** 존재하지 않는 업무 수정 화면의 예외 처리 */
+    @Test
+    void showEditFormReturnsNotFoundViewWhenTaskDoesNotExist() {
+        when(taskService.getTaskFormById(404L)).thenReturn(Optional.empty());
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        String viewName = taskController.showEditForm(404L, new ExtendedModelMap(), response);
+
+        assertEquals("task/task_not_found", viewName);
+        assertEquals(404, response.getStatus());
+    }
+
+    /** 업무 수정 성공 후 상세 화면으로 이동 */
+    @Test
+    void updateTaskRedirectsToDetailAfterSuccessfulUpdate() {
+        TaskForm taskForm = new TaskForm();
+        when(taskService.getTaskFormById(7L)).thenReturn(Optional.of(taskForm));
+        when(taskService.updateTask(7L, taskForm)).thenReturn(true);
+
+        String viewName = taskController.updateTask(
+                7L, taskForm, new org.springframework.validation.BeanPropertyBindingResult(taskForm, "taskForm"),
+                new ExtendedModelMap(), new MockHttpServletResponse());
+
+        assertEquals("redirect:/tasks/7", viewName);
     }
 }

@@ -18,6 +18,12 @@ public interface TaskMapper {
     /** 업무 번호별 상세 정보 조회 */
     Task findTaskById(@Param("taskId") Long taskId);
 
+    /** 업무 수정용 입력값 조회 */
+    TaskForm findTaskFormById(@Param("taskId") Long taskId);
+
     /** 업무 신규 등록 */
     int insertTask(TaskForm taskForm);
+
+    /** 업무 정보 수정 */
+    int updateTask(@Param("taskId") Long taskId, @Param("taskForm") TaskForm taskForm);
 }

@@ -46,8 +46,33 @@ public class TaskService {
         return Optional.ofNullable(taskMapper.findTaskById(taskId));
     }
 
+    /** 업무 수정용 입력값 조회 */
+    public Optional<TaskForm> getTaskFormById(Long taskId) {
+        return Optional.ofNullable(taskMapper.findTaskFormById(taskId));
+    }
+
     /** 업무 등록 정보 검증 및 저장 */
     public void createTask(TaskForm taskForm) {
+        validateTaskForm(taskForm);
+
+        taskMapper.insertTask(taskForm);
+    }
+
+    /** 업무 입력 항목 검증 */
+    private void validateTaskForm(TaskForm taskForm) {
+        validateTaskTextAndPriority(taskForm);
+        validateActiveEmployee(taskForm.getRequesterId(), "requesterId", "요청자를 선택해 주세요.");
+        validateActiveEmployee(taskForm.getAssigneeId(), "assigneeId", "담당자를 선택해 주세요.");
+    }
+
+    /** 업무 수정 입력 항목 검증 */
+    private void validateTaskUpdateForm(TaskForm taskForm) {
+        validateTaskTextAndPriority(taskForm);
+        validateActiveEmployee(taskForm.getAssigneeId(), "assigneeId", "담당자를 선택해 주세요.");
+    }
+
+    /** 제목·내용·우선순위 검증 */
+    private void validateTaskTextAndPriority(TaskForm taskForm) {
         validateText(taskForm.getTitle(), 100, "title", "제목은 필수이며 100자 이내로 입력해 주세요.");
         validateText(taskForm.getContent(), 1000, "content", "내용은 1000자 이내로 입력해 주세요.");
 
@@ -56,11 +81,12 @@ public class TaskService {
         } else if (!PRIORITIES.contains(taskForm.getPriority())) {
             throw new TaskRegistrationException("priority", "우선순위를 다시 선택해 주세요.");
         }
+    }
 
-        validateActiveEmployee(taskForm.getRequesterId(), "requesterId", "요청자를 선택해 주세요.");
-        validateActiveEmployee(taskForm.getAssigneeId(), "assigneeId", "담당자를 선택해 주세요.");
-
-        taskMapper.insertTask(taskForm);
+    /** 업무 정보를 수정하고 수정 결과 반환 */
+    public boolean updateTask(Long taskId, TaskForm taskForm) {
+        validateTaskUpdateForm(taskForm);
+        return taskMapper.updateTask(taskId, taskForm) == 1;
     }
 
     /** 입력 문자열 필수 여부 및 최대 길이 검증 */

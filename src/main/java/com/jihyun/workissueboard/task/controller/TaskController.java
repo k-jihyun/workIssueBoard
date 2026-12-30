@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -64,8 +65,24 @@ public class TaskController {
     @GetMapping("/tasks/new")
     public String showCreateForm(Model model) {
         model.addAttribute("taskForm", new TaskForm());
+        model.addAttribute("editMode", false);
         addSelectableEmployees(model);
         return "task/task_form";
+    }
+
+    /** 업무 수정 화면과 기존 입력값 표시 */
+    @GetMapping("/tasks/{taskId}/edit")
+    public String showEditForm(
+            @PathVariable Long taskId,
+            Model model,
+            HttpServletResponse response) {
+        return taskService.getTaskFormById(taskId)
+                .map(taskForm -> {
+                    model.addAttribute("taskForm", taskForm);
+                    addEditFormAttributes(model, taskId);
+                    return "task/task_form";
+                })
+                .orElseGet(() -> showTaskNotFound(response));
     }
 
     /** 업무 등록 및 결과 화면 이동 */
@@ -88,6 +105,51 @@ public class TaskController {
         }
 
         return "redirect:/tasks";
+    }
+
+    /** 업무 수정 정보를 검증하고 저장 */
+    @PostMapping("/tasks/{taskId}")
+    public String updateTask(
+            @PathVariable Long taskId,
+            @ModelAttribute("taskForm") TaskForm taskForm,
+            BindingResult bindingResult,
+            Model model,
+            HttpServletResponse response) {
+        Optional<TaskForm> existingTaskForm = taskService.getTaskFormById(taskId);
+        if (existingTaskForm.isEmpty()) {
+            return showTaskNotFound(response);
+        }
+        taskForm.setRequesterName(existingTaskForm.get().getRequesterName());
+
+        if (bindingResult.hasErrors()) {
+            addEditFormAttributes(model, taskId);
+            return "task/task_form";
+        }
+
+        try {
+            if (!taskService.updateTask(taskId, taskForm)) {
+                return showTaskNotFound(response);
+            }
+        } catch (TaskRegistrationException exception) {
+            bindingResult.rejectValue(exception.getField(), "task.invalid", exception.getMessage());
+            addEditFormAttributes(model, taskId);
+            return "task/task_form";
+        }
+
+        return "redirect:/tasks/" + taskId;
+    }
+
+    /** 수정 화면 모델에 기존 화면 상태 추가 */
+    private void addEditFormAttributes(Model model, Long taskId) {
+        model.addAttribute("editMode", true);
+        model.addAttribute("taskId", taskId);
+        addSelectableEmployees(model);
+    }
+
+    /** 존재하지 않는 업무 안내 화면 반환 */
+    private String showTaskNotFound(HttpServletResponse response) {
+        response.setStatus(HttpStatus.NOT_FOUND.value());
+        return "task/task_not_found";
     }
 
     /** 등록 화면용 사원 그룹 조회 */

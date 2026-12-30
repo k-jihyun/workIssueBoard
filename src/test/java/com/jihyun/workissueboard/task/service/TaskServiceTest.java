@@ -2,6 +2,7 @@ package com.jihyun.workissueboard.task.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -98,5 +99,28 @@ class TaskServiceTest {
         when(taskMapper.findTaskById(404L)).thenReturn(null);
 
         assertEquals(Optional.empty(), taskService.getTaskById(404L));
+    }
+
+    /** 유효한 입력값으로 업무 수정 */
+    @Test
+    void updateTaskUpdatesTaskWhenInputIsValid() {
+        TaskForm taskForm = validTaskForm();
+        taskForm.setRequesterId(null);
+        when(employeeMapper.countActiveById(2L)).thenReturn(1);
+        when(taskMapper.updateTask(7L, taskForm)).thenReturn(1);
+
+        assertTrue(taskService.updateTask(7L, taskForm));
+        verify(taskMapper).updateTask(7L, taskForm);
+    }
+
+    /** 제목 제한 초과 시 업무 수정 거부 */
+    @Test
+    void updateTaskRejectsTitleOverLimit() {
+        TaskForm taskForm = validTaskForm();
+        taskForm.setTitle("a".repeat(101));
+
+        assertThrows(TaskService.TaskRegistrationException.class,
+                () -> taskService.updateTask(7L, taskForm));
+        verify(taskMapper, never()).updateTask(7L, taskForm);
     }
 }

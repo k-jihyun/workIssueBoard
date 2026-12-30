@@ -44,6 +44,24 @@
         WHERE T.TASK_ID = #{taskId}
     </select>
 
+    <!-- 업무 수정용 입력값 조회 -->
+    <select id="findTaskFormById" resultType="com.jihyun.workissueboard.task.dto.TaskForm">
+        SELECT
+            T.TITLE,
+            T.CONTENT,
+            T.REQUESTER_ID,
+            REQUESTER.EMPLOYEE_NAME AS REQUESTER_NAME,
+            T.ASSIGNEE_ID,
+            ASSIGNEE.EMPLOYEE_NAME AS ASSIGNEE_NAME,
+            T.PRIORITY
+        FROM TASK T
+        JOIN EMPLOYEE REQUESTER
+            ON REQUESTER.EMPLOYEE_ID = T.REQUESTER_ID
+        JOIN EMPLOYEE ASSIGNEE
+            ON ASSIGNEE.EMPLOYEE_ID = T.ASSIGNEE_ID
+        WHERE T.TASK_ID = #{taskId}
+    </select>
+
     <!-- 업무 신규 등록 -->
     <insert id="insertTask" parameterType="com.jihyun.workissueboard.task.dto.TaskForm">
         INSERT INTO TASK (
@@ -65,6 +83,17 @@
             SYSDATE
         )
     </insert>
+
+    <!-- 업무 정보 수정 -->
+    <update id="updateTask">
+        UPDATE TASK
+        SET TITLE = #{taskForm.title},
+            CONTENT = #{taskForm.content},
+            ASSIGNEE_ID = #{taskForm.assigneeId},
+            PRIORITY = #{taskForm.priority},
+            UPDATED_AT = SYSDATE
+        WHERE TASK_ID = #{taskId}
+    </update>
 
     <!-- 수정일 최신순 업무 목록 페이징 -->
     <select id="findTasks" resultMap="taskResultMap">

@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>업무 등록</title>
+    <title th:text="${editMode} ? '업무 수정' : '업무 등록'">업무 등록</title>
 </head>
 <body>
 <main>
-    <h1>업무 등록</h1>
+    <h1 th:text="${editMode} ? '업무 수정' : '업무 등록'">업무 등록</h1>
 
-    <form id="taskForm" th:action="@{/tasks}" th:object="${taskForm}" method="post" novalidate>
+    <form id="taskForm"
+          th:attr="data-edit-mode=${editMode}"
+          th:action="${editMode} ? @{/tasks/{taskId}(taskId=${taskId})} : @{/tasks}"
+          th:object="${taskForm}" method="post" novalidate>
         <div>
             <label for="title">제목</label>
             <input id="title" type="text" th:field="*{title}" maxlength="100" required>
@@ -28,8 +31,9 @@
 
         <div>
             <label for="requesterName">요청자</label>
-            <input id="requesterName" type="text" th:field="*{requesterName}" readonly required tabindex="0">
-            <input type="hidden" th:field="*{requesterId}">
+            <input id="requesterName" type="text" th:field="*{requesterName}"
+                   readonly required tabindex="0" th:disabled="${editMode}">
+            <input th:if="${!editMode}" type="hidden" th:field="*{requesterId}">
             <p id="requesterError" role="alert"
                th:if="${#fields.hasErrors('requesterId')}" th:errors="*{requesterId}"></p>
             <p id="requesterError" role="alert" th:unless="${#fields.hasErrors('requesterId')}"></p>
@@ -54,7 +58,7 @@
             <p th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></p>
         </div>
 
-        <button type="submit">등록</button>
+        <button type="submit" th:text="${editMode} ? '수정' : '등록'">등록</button>
         <a th:href="@{/tasks}">취소</a>
     </form>
 
