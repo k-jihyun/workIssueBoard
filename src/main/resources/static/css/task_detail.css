@@ -1,0 +1,8 @@
+main > h1 {
+    overflow-wrap: anywhere;
+}
+
+main > dl > dd:first-of-type {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

@@ -7,6 +7,7 @@
     <resultMap id="taskResultMap" type="com.jihyun.workissueboard.task.dto.Task">
         <id property="taskId" column="TASK_ID"/>
         <result property="title" column="TITLE"/>
+        <result property="content" column="CONTENT"/>
         <result property="requesterName" column="REQUESTER_NAME"/>
         <result property="assigneeName" column="ASSIGNEE_NAME"/>
         <result property="priority" column="PRIORITY"/>
@@ -20,6 +21,27 @@
     <select id="countTasks" resultType="int">
         SELECT COUNT(*)
         FROM TASK
+    </select>
+
+    <!-- 업무 번호별 상세 정보 조회 -->
+    <select id="findTaskById" resultMap="taskResultMap">
+        SELECT
+            T.TASK_ID,
+            T.TITLE,
+            T.CONTENT,
+            REQUESTER.EMPLOYEE_NAME AS REQUESTER_NAME,
+            ASSIGNEE.EMPLOYEE_NAME AS ASSIGNEE_NAME,
+            T.PRIORITY,
+            T.TASK_STATUS,
+            T.PROGRESS,
+            T.CREATED_AT,
+            T.UPDATED_AT
+        FROM TASK T
+        JOIN EMPLOYEE REQUESTER
+            ON REQUESTER.EMPLOYEE_ID = T.REQUESTER_ID
+        JOIN EMPLOYEE ASSIGNEE
+            ON ASSIGNEE.EMPLOYEE_ID = T.ASSIGNEE_ID
+        WHERE T.TASK_ID = #{taskId}
     </select>
 
     <!-- 업무 신규 등록 -->

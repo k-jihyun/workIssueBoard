@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>업무 상세</title>
+    <link rel="stylesheet" th:href="@{/css/task_detail.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="${task.title}">업무 제목</h1>
+    <dl>
+        <dt>내용</dt>
+        <dd th:text="${task.content}"></dd>
+        <dt>요청자</dt>
+        <dd th:text="${task.requesterName}"></dd>
+        <dt>담당자</dt>
+        <dd th:text="${task.assigneeName}"></dd>
+        <dt>우선순위</dt>
+        <dd th:text="${task.priority}"></dd>
+        <dt>상태</dt>
+        <dd th:text="${task.taskStatus}"></dd>
+        <dt>진행률</dt>
+        <dd th:text="|${task.progress}%|"></dd>
+        <dt>등록일</dt>
+        <dd th:text="${task.createdAtDisplay}"></dd>
+        <th:block th:if="${!#strings.isEmpty(task.updatedAtDisplay)}">
+            <dt>수정일</dt>
+            <dd th:text="${task.updatedAtDisplay}"></dd>
+        </th:block>
+    </dl>
+</main>
+</body>
+</html>

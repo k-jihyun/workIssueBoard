@@ -9,6 +9,7 @@ public class Task {
 
     private Long taskId;
     private String title;
+    private String content;
     private String requesterName;
     private String assigneeName;
     private String priority;
@@ -35,6 +36,16 @@ public class Task {
     /** 업무 제목 설정 */
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    /** 업무 내용 반환 */
+    public String getContent() {
+        return content;
+    }
+
+    /** 업무 내용 설정 */
+    public void setContent(String content) {
+        this.content = content;
     }
 
     /** 요청자 이름 반환 */

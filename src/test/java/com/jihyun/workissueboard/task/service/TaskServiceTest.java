@@ -6,9 +6,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.jihyun.workissueboard.task.dto.Task;
 import com.jihyun.workissueboard.task.dto.TaskForm;
 import com.jihyun.workissueboard.task.mapper.EmployeeMapper;
 import com.jihyun.workissueboard.task.mapper.TaskMapper;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -79,5 +81,22 @@ class TaskServiceTest {
         taskForm.setAssigneeId(2L);
         taskForm.setPriority("긴급");
         return taskForm;
+    }
+
+    /** 존재하는 업무 번호의 상세 정보 조회 */
+    @Test
+    void getTaskByIdReturnsTaskWhenItExists() {
+        Task task = new Task();
+        when(taskMapper.findTaskById(7L)).thenReturn(task);
+
+        assertEquals(Optional.of(task), taskService.getTaskById(7L));
+    }
+
+    /** 존재하지 않는 업무 번호의 조회 결과 확인 */
+    @Test
+    void getTaskByIdReturnsEmptyWhenTaskDoesNotExist() {
+        when(taskMapper.findTaskById(404L)).thenReturn(null);
+
+        assertEquals(Optional.empty(), taskService.getTaskById(404L));
     }
 }

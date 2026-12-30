@@ -6,6 +6,7 @@ import com.jihyun.workissueboard.task.dto.TaskForm;
 import com.jihyun.workissueboard.task.mapper.EmployeeMapper;
 import com.jihyun.workissueboard.task.mapper.TaskMapper;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +39,11 @@ public class TaskService {
     /** 선택 가능한 재직 사원 목록 조회 */
     public List<Employee> getSelectableEmployees() {
         return employeeMapper.findActiveEmployees();
+    }
+
+    /** 업무 번호별 상세 정보 조회 */
+    public Optional<Task> getTaskById(Long taskId) {
+        return Optional.ofNullable(taskMapper.findTaskById(taskId));
     }
 
     /** 업무 등록 정보 검증 및 저장 */

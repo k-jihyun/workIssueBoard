@@ -29,7 +29,10 @@
             <td colspan="8">등록된 업무가 없습니다.</td>
         </tr>
         <tr th:each="task : ${tasks}">
-            <td th:text="${task.title}">업무 제목</td>
+            <td>
+                <a th:href="@{/tasks/{taskId}(taskId=${task.taskId})}"
+                   th:text="${task.title}">업무 제목</a>
+            </td>
             <td th:text="${task.requesterName}">요청자 이름</td>
             <td th:text="${task.assigneeName}">담당자 이름</td>
             <td th:text="${task.priority}">보통</td>

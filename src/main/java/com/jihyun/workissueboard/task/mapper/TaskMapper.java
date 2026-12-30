@@ -15,6 +15,9 @@ public interface TaskMapper {
     /** 지정 범위 업무 목록 조회 */
     List<Task> findTasks(@Param("offset") int offset, @Param("pageSize") int pageSize);
 
+    /** 업무 번호별 상세 정보 조회 */
+    Task findTaskById(@Param("taskId") Long taskId);
+
     /** 업무 신규 등록 */
     int insertTask(TaskForm taskForm);
 }

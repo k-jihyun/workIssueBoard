@@ -1,20 +1,24 @@
 package com.jihyun.workissueboard.task.controller;
 
 import com.jihyun.workissueboard.task.dto.Employee;
+import com.jihyun.workissueboard.task.dto.Task;
 import com.jihyun.workissueboard.task.dto.TaskForm;
 import com.jihyun.workissueboard.task.service.TaskService;
 import com.jihyun.workissueboard.task.service.TaskService.TaskPage;
 import com.jihyun.workissueboard.task.service.TaskService.TaskRegistrationException;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -37,6 +41,23 @@ public class TaskController {
         model.addAttribute("totalPages", taskPage.totalPages());
         model.addAttribute("totalCount", taskPage.totalCount());
         return "task/task_list";
+    }
+
+    /** 업무 상세 페이지 표시 */
+    @GetMapping("/tasks/{taskId}")
+    public String getTask(
+            @PathVariable Long taskId,
+            Model model,
+            HttpServletResponse response) {
+        return taskService.getTaskById(taskId)
+                .map(task -> {
+                    model.addAttribute("task", task);
+                    return "task/task_detail";
+                })
+                .orElseGet(() -> {
+                    response.setStatus(HttpStatus.NOT_FOUND.value());
+                    return "task/task_not_found";
+                });
     }
 
     /** 업무 등록 화면 표시 */
