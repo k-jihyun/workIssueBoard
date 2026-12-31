@@ -13,6 +13,7 @@ import com.jihyun.workissueboard.task.dto.TaskForm;
 import com.jihyun.workissueboard.task.service.TaskCommentService;
 import com.jihyun.workissueboard.task.service.TaskCommentService.TaskCommentException;
 import com.jihyun.workissueboard.task.service.TaskService;
+import com.jihyun.workissueboard.task.service.TaskService.TaskPage;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,23 @@ class TaskControllerTest {
 
     @InjectMocks
     private TaskController taskController;
+
+    /** 목록 검색 조건과 페이지 정보를 모델에 전달 */
+    @Test
+    void getTasksPassesSearchFiltersAndPaginationToModel() {
+        TaskPage taskPage = new TaskPage(List.of(), 2, 3, 21, "진행중", "긴급", "오류");
+        when(taskService.getTaskPage(2, "진행중", "긴급", "오류")).thenReturn(taskPage);
+        Model model = new ExtendedModelMap();
+
+        String viewName = taskController.getTasks(2, "진행중", "긴급", "오류", model);
+
+        assertEquals("task/task_list", viewName);
+        assertEquals(2, model.getAttribute("currentPage"));
+        assertEquals("진행중", model.getAttribute("status"));
+        assertEquals("긴급", model.getAttribute("priority"));
+        assertEquals("오류", model.getAttribute("keyword"));
+        assertEquals(21, model.getAttribute("totalCount"));
+    }
 
     /** 존재하는 업무의 상세 화면과 모델 조회 */
     @Test

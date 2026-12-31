@@ -10,10 +10,18 @@ import org.apache.ibatis.annotations.Param;
 public interface TaskMapper {
 
     /** 전체 업무 건수 조회 */
-    int countTasks();
+    int countTasks(
+            @Param("status") String status,
+            @Param("priority") String priority,
+            @Param("keywordPattern") String keywordPattern);
 
     /** 지정 범위 업무 목록 조회 */
-    List<Task> findTasks(@Param("offset") int offset, @Param("pageSize") int pageSize);
+    List<Task> findTasks(
+            @Param("status") String status,
+            @Param("priority") String priority,
+            @Param("keywordPattern") String keywordPattern,
+            @Param("offset") int offset,
+            @Param("pageSize") int pageSize);
 
     /** 업무 번호별 상세 정보 조회 */
     Task findTaskById(@Param("taskId") Long taskId);

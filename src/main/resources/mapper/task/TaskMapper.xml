@@ -17,10 +17,26 @@
         <result property="updatedAt" column="UPDATED_AT"/>
     </resultMap>
 
-    <!-- 전체 업무 건수 조회 -->
+    <!-- 검색 조건 공통 -->
+    <sql id="taskSearchConditions">
+        <where>
+            <if test="status != null and status != ''">
+                AND T.TASK_STATUS = #{status}
+            </if>
+            <if test="priority != null and priority != ''">
+                AND T.PRIORITY = #{priority}
+            </if>
+            <if test="keywordPattern != null and keywordPattern != ''">
+                AND (T.TITLE LIKE #{keywordPattern} OR T.CONTENT LIKE #{keywordPattern})
+            </if>
+        </where>
+    </sql>
+
+    <!-- 조건별 업무 건수 조회 -->
     <select id="countTasks" resultType="int">
         SELECT COUNT(*)
-        FROM TASK
+        FROM TASK T
+        <include refid="taskSearchConditions"/>
     </select>
 
     <!-- 업무 번호별 상세 정보 조회 -->
@@ -116,7 +132,7 @@
           AND TASK_STATUS = '진행중'
     </update>
 
-    <!-- 수정일 최신순 업무 목록 페이징 -->
+    <!-- 조건별 수정일 최신순 업무 목록 페이징 -->
     <select id="findTasks" resultMap="taskResultMap">
         SELECT
             T.TASK_ID,
@@ -133,6 +149,7 @@
             ON REQUESTER.EMPLOYEE_ID = T.REQUESTER_ID
         JOIN EMPLOYEE ASSIGNEE
             ON ASSIGNEE.EMPLOYEE_ID = T.ASSIGNEE_ID
+        <include refid="taskSearchConditions"/>
         ORDER BY T.UPDATED_AT DESC, T.TASK_ID DESC
         OFFSET #{offset} ROWS FETCH NEXT #{pageSize} ROWS ONLY
     </select>

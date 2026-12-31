@@ -27,14 +27,38 @@ public class TaskService {
     }
 
     /** 요청 페이지의 업무 목록 조회 */
-    public TaskPage getTaskPage(int requestedPage) {
-        int totalCount = taskMapper.countTasks();
+    public TaskPage getTaskPage(
+            int requestedPage,
+            String requestedStatus,
+            String requestedPriority,
+            String requestedKeyword) {
+        String status = normalizeFilter(requestedStatus);
+        String priority = normalizeFilter(requestedPriority);
+        String keyword = normalizeFilter(requestedKeyword);
+        String keywordPattern = keyword == null ? null : "%" + keyword + "%";
+
+        int totalCount = taskMapper.countTasks(status, priority, keywordPattern);
         int totalPages = Math.max(1, (int) Math.ceil((double) totalCount / PAGE_SIZE));
         int page = Math.max(1, Math.min(requestedPage, totalPages));
         int offset = (page - 1) * PAGE_SIZE;
 
-        List<Task> tasks = taskMapper.findTasks(offset, PAGE_SIZE);
-        return new TaskPage(tasks, page, totalPages, totalCount);
+        List<Task> tasks = taskMapper.findTasks(status, priority, keywordPattern, offset, PAGE_SIZE);
+        return new TaskPage(
+                tasks,
+                page,
+                totalPages,
+                totalCount,
+                status == null ? "" : status,
+                priority == null ? "" : priority,
+                keyword == null ? "" : keyword);
+    }
+
+    /** 검색 조건 공백 정리 */
+    private String normalizeFilter(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     /** 선택 가능한 재직 사원 목록 조회 */
@@ -138,6 +162,13 @@ public class TaskService {
         }
     }
 
-    public record TaskPage(List<Task> tasks, int page, int totalPages, int totalCount) {
+    public record TaskPage(
+            List<Task> tasks,
+            int page,
+            int totalPages,
+            int totalCount,
+            String status,
+            String priority,
+            String keyword) {
     }
 }

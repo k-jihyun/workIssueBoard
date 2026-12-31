@@ -12,6 +12,7 @@ import com.jihyun.workissueboard.task.dto.Task;
 import com.jihyun.workissueboard.task.dto.TaskForm;
 import com.jihyun.workissueboard.task.mapper.EmployeeMapper;
 import com.jihyun.workissueboard.task.mapper.TaskMapper;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -83,6 +84,24 @@ class TaskServiceTest {
         taskForm.setAssigneeId(2L);
         taskForm.setPriority("긴급");
         return taskForm;
+    }
+
+    /** 검색 조건 결합 및 페이지 범위 조회 */
+    @Test
+    void getTaskPageAppliesAllFiltersAndPreservesNormalizedConditions() {
+        when(taskMapper.countTasks("진행중", "긴급", "%화면 오류%")).thenReturn(10);
+        when(taskMapper.findTasks("진행중", "긴급", "%화면 오류%", 9, 9)).thenReturn(List.of());
+
+        TaskService.TaskPage taskPage =
+                taskService.getTaskPage(2, " 진행중 ", "긴급", " 화면 오류 ");
+
+        assertEquals(2, taskPage.page());
+        assertEquals(10, taskPage.totalCount());
+        assertEquals("진행중", taskPage.status());
+        assertEquals("긴급", taskPage.priority());
+        assertEquals("화면 오류", taskPage.keyword());
+        verify(taskMapper).countTasks("진행중", "긴급", "%화면 오류%");
+        verify(taskMapper).findTasks("진행중", "긴급", "%화면 오류%", 9, 9);
     }
 
     /** 존재하는 업무 번호의 상세 정보 조회 */

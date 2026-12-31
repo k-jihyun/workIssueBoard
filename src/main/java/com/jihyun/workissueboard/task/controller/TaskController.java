@@ -41,12 +41,20 @@ public class TaskController {
 
     /** 업무 목록 페이지 표시 */
     @GetMapping("/tasks")
-    public String getTasks(@RequestParam(defaultValue = "1") int page, Model model) {
-        TaskPage taskPage = taskService.getTaskPage(page);
+    public String getTasks(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "") String status,
+            @RequestParam(defaultValue = "") String priority,
+            @RequestParam(defaultValue = "") String keyword,
+            Model model) {
+        TaskPage taskPage = taskService.getTaskPage(page, status, priority, keyword);
         model.addAttribute("tasks", taskPage.tasks());
         model.addAttribute("currentPage", taskPage.page());
         model.addAttribute("totalPages", taskPage.totalPages());
         model.addAttribute("totalCount", taskPage.totalCount());
+        model.addAttribute("status", taskPage.status());
+        model.addAttribute("priority", taskPage.priority());
+        model.addAttribute("keyword", taskPage.keyword());
         return "task/task_list";
     }
 

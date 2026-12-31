@@ -9,7 +9,28 @@
 <main>
     <h1>업무 목록</h1>
     <p><a th:href="@{/tasks/new}">업무 등록</a></p>
-    <p>전체 <span th:text="${totalCount}">0</span>건</p>
+    <nav aria-label="업무 상태">
+        <a th:href="@{/tasks(status='')}"
+           th:attr="aria-current=${status == '' ? 'page' : null}">전체</a>
+        <a th:href="@{/tasks(status='진행중')}"
+           th:attr="aria-current=${status == '진행중' ? 'page' : null}">진행중</a>
+        <a th:href="@{/tasks(status='완료')}"
+           th:attr="aria-current=${status == '완료' ? 'page' : null}">완료</a>
+    </nav>
+    <form th:action="@{/tasks}" method="get">
+        <input type="hidden" name="status" th:value="${status}">
+        <label for="priority">우선순위</label>
+        <select id="priority" name="priority">
+            <option value="" th:selected="${priority == ''}">전체</option>
+            <option value="긴급" th:selected="${priority == '긴급'}">긴급</option>
+            <option value="보통" th:selected="${priority == '보통'}">보통</option>
+            <option value="낮음" th:selected="${priority == '낮음'}">낮음</option>
+        </select>
+        <label for="keyword">키워드</label>
+        <input id="keyword" type="search" name="keyword" th:value="${keyword}">
+        <button type="submit">검색</button>
+    </form>
+    <p>검색 결과 <span th:text="${totalCount}">0</span>건</p>
 
     <table>
         <thead>
@@ -26,7 +47,7 @@
         </thead>
         <tbody>
         <tr th:if="${#lists.isEmpty(tasks)}">
-            <td colspan="8">등록된 업무가 없습니다.</td>
+            <td colspan="8">검색 결과가 없습니다</td>
         </tr>
         <tr th:each="task : ${tasks}">
             <td>
@@ -46,10 +67,10 @@
 
     <nav th:if="${totalPages > 1}" aria-label="업무 목록 페이지">
         <a th:if="${currentPage > 1}"
-           th:href="@{/tasks(page=${currentPage - 1})}">이전</a>
+           th:href="@{/tasks(page=${currentPage - 1}, status=${status}, priority=${priority}, keyword=${keyword})}">이전</a>
         <span th:text="|${currentPage} / ${totalPages}|">1 / 1</span>
         <a th:if="${currentPage < totalPages}"
-           th:href="@{/tasks(page=${currentPage + 1})}">다음</a>
+           th:href="@{/tasks(page=${currentPage + 1}, status=${status}, priority=${priority}, keyword=${keyword})}">다음</a>
     </nav>
 </main>
 </body>
