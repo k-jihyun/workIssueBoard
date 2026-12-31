@@ -5,6 +5,10 @@ let activeEmployeeField = "";
 // 사원 선택 대화상자 열기
 function openEmployeeDialog(fieldName) {
     activeEmployeeField = fieldName;
+    // 팀 펼침 상태 초기화
+    employeeDialog.querySelectorAll("details").forEach((team) => {
+        team.open = false;
+    });
     employeeDialog.showModal();
 }
 
