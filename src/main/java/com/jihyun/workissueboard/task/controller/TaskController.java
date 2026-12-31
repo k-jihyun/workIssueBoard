@@ -205,6 +205,27 @@ public class TaskController {
         return showReadOnlyTask(taskId, model, response, "이미 완료된 업무입니다.");
     }
 
+    /** 업무 진행률 저장 */
+    @PostMapping("/tasks/{taskId}/progress")
+    public String updateTaskProgress(
+            @PathVariable Long taskId,
+            @RequestParam(required = false) Integer progress,
+            Model model,
+            HttpServletResponse response) {
+        try {
+            if (taskService.updateProgress(taskId, progress)) {
+                return "redirect:/tasks/" + taskId;
+            }
+        } catch (TaskRegistrationException exception) {
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            return renderTaskDetail(
+                    taskId, new TaskCommentForm(), null, exception.getMessage(), model, response);
+        }
+
+        return showReadOnlyTask(
+                taskId, model, response, "완료된 업무는 진행률을 수정할 수 없습니다.");
+    }
+
     /** 완료 업무 상세 화면과 안내 표시 */
     private String showReadOnlyTask(
             Long taskId,

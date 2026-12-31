@@ -27,6 +27,9 @@ public interface TaskMapper {
     /** 업무 정보 수정 */
     int updateTask(@Param("taskId") Long taskId, @Param("taskForm") TaskForm taskForm);
 
+    /** 진행률 수정 */
+    int updateProgress(@Param("taskId") Long taskId, @Param("progress") Integer progress);
+
     /** 진행 중 업무 완료 처리 */
     int completeTask(@Param("taskId") Long taskId);
 }

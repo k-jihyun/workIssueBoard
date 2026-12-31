@@ -177,6 +177,34 @@ class TaskControllerTest {
         assertEquals("이미 완료된 업무입니다.", model.getAttribute("message"));
     }
 
+    /** 진행률 저장 성공 후 상세 화면으로 이동 */
+    @Test
+    void updateTaskProgressRedirectsAfterSaving() {
+        when(taskService.updateProgress(7L, 75)).thenReturn(true);
+
+        assertEquals("redirect:/tasks/7", taskController.updateTaskProgress(
+                7L, 75, new ExtendedModelMap(), new MockHttpServletResponse()));
+    }
+
+    /** 완료 업무 진행률 변경 요청 차단 */
+    @Test
+    void updateTaskProgressBlocksCompletedTask() {
+        Task task = new Task();
+        task.setTaskStatus("완료");
+        when(taskService.updateProgress(7L, 50)).thenReturn(false);
+        when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        when(taskService.getSelectableEmployees()).thenReturn(List.of());
+        when(taskCommentService.getCommentsByTaskId(7L)).thenReturn(List.of());
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        Model model = new ExtendedModelMap();
+
+        String viewName = taskController.updateTaskProgress(7L, 50, model, response);
+
+        assertEquals("task/task_detail", viewName);
+        assertEquals(409, response.getStatus());
+        assertEquals("완료된 업무는 진행률을 수정할 수 없습니다.", model.getAttribute("message"));
+    }
+
     /** 완료된 업무 코멘트 등록 요청 차단 */
     @Test
     void createTaskCommentBlocksCompletedTask() {

@@ -125,6 +125,32 @@ class TaskServiceTest {
         verify(taskMapper, never()).updateTask(7L, taskForm);
     }
 
+    /** 허용된 진행률 수정 */
+    @Test
+    void updateProgressUpdatesTaskWhenValueIsAllowed() {
+        when(taskMapper.updateProgress(7L, 75)).thenReturn(1);
+
+        assertTrue(taskService.updateProgress(7L, 75));
+        verify(taskMapper).updateProgress(7L, 75);
+    }
+
+    /** 허용되지 않은 진행률 수정 거부 */
+    @Test
+    void updateProgressRejectsValueOutsideAllowedSteps() {
+        assertThrows(
+                TaskService.TaskRegistrationException.class,
+                () -> taskService.updateProgress(7L, 60));
+        verify(taskMapper, never()).updateProgress(7L, 60);
+    }
+
+    /** 완료 업무 진행률 수정 차단 결과 전달 */
+    @Test
+    void updateProgressReturnsFalseWhenTaskCannotBeUpdated() {
+        when(taskMapper.updateProgress(7L, 50)).thenReturn(0);
+
+        assertFalse(taskService.updateProgress(7L, 50));
+    }
+
     /** 진행 중 업무 완료 처리 */
     @Test
     void completeTaskReturnsTrueWhenTaskIsCompleted() {

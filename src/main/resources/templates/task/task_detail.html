@@ -32,8 +32,6 @@
         <dd th:text="${task.priority}"></dd>
         <dt>상태</dt>
         <dd th:text="${task.taskStatus}"></dd>
-        <dt>진행률</dt>
-        <dd th:text="|${task.progress}%|"></dd>
         <dt>등록일</dt>
         <dd th:text="${task.createdAtDisplay}"></dd>
         <th:block th:if="${!#strings.isEmpty(task.updatedAtDisplay)}">
@@ -41,6 +39,31 @@
             <dd th:text="${task.updatedAtDisplay}"></dd>
         </th:block>
     </dl>
+    <form class="task_progress_form"
+          th:action="@{/tasks/{taskId}/progress(taskId=${task.taskId})}"
+          method="post">
+        <label for="progress">진행률</label>
+        <select id="progress"
+                name="progress"
+                th:disabled="${task.taskStatus == '완료'}">
+            <option th:if="${task.taskStatus == '완료'}" value="100" selected>100%</option>
+            <option th:if="${task.taskStatus != '완료'}"
+                    value="0"
+                    th:selected="${task.progress == 0}">0%</option>
+            <option th:if="${task.taskStatus != '완료'}"
+                    value="25"
+                    th:selected="${task.progress == 25}">25%</option>
+            <option th:if="${task.taskStatus != '완료'}"
+                    value="50"
+                    th:selected="${task.progress == 50}">50%</option>
+            <option th:if="${task.taskStatus != '완료'}"
+                    value="75"
+                    th:selected="${task.progress == 75}">75%</option>
+            <option th:if="${task.taskStatus != '완료'}"
+                    value="100"
+                    th:selected="${task.progress == 100}">100%</option>
+        </select>
+    </form>
 
     <section class="task_comments" aria-labelledby="taskCommentsTitle">
         <h2 id="taskCommentsTitle">코멘트(이력)</h2>
@@ -125,5 +148,6 @@
     </section>
 </main>
 <script th:src="@{/js/task_comment.js}" defer></script>
+<script th:src="@{/js/task_progress.js}" defer></script>
 </body>
 </html>

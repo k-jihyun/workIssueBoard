@@ -97,6 +97,15 @@
           AND TASK_STATUS = '진행중'
     </update>
 
+    <!-- 진행률 수정 -->
+    <update id="updateProgress">
+        UPDATE TASK
+        SET PROGRESS = #{progress},
+            UPDATED_AT = SYSDATE
+        WHERE TASK_ID = #{taskId}
+          AND TASK_STATUS = '진행중'
+    </update>
+
     <!-- 진행 중 업무 완료 처리 -->
     <update id="completeTask">
         UPDATE TASK

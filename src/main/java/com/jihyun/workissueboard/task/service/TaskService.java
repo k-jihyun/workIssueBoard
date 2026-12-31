@@ -15,6 +15,7 @@ public class TaskService {
 
     private static final int PAGE_SIZE = 9;
     private static final Set<String> PRIORITIES = Set.of("긴급", "보통", "낮음");
+    private static final Set<Integer> PROGRESS_VALUES = Set.of(0, 25, 50, 75, 100);
 
     private final TaskMapper taskMapper;
     private final EmployeeMapper employeeMapper;
@@ -87,6 +88,14 @@ public class TaskService {
     public boolean updateTask(Long taskId, TaskForm taskForm) {
         validateTaskUpdateForm(taskForm);
         return taskMapper.updateTask(taskId, taskForm) == 1;
+    }
+
+    /** 진행 중 업무 진행률 수정 */
+    public boolean updateProgress(Long taskId, Integer progress) {
+        if (progress == null || !PROGRESS_VALUES.contains(progress)) {
+            throw new TaskRegistrationException("progress", "진행률을 선택해 주세요.");
+        }
+        return taskMapper.updateProgress(taskId, progress) == 1;
     }
 
     /** 진행 중 업무 완료 처리 */
