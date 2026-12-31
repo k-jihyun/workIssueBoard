@@ -3,11 +3,15 @@ package com.jihyun.workissueboard.task.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.jihyun.workissueboard.task.dto.Task;
+import com.jihyun.workissueboard.task.dto.TaskCommentForm;
 import com.jihyun.workissueboard.task.dto.TaskForm;
+import com.jihyun.workissueboard.task.service.TaskCommentService;
+import com.jihyun.workissueboard.task.service.TaskCommentService.TaskCommentException;
 import com.jihyun.workissueboard.task.service.TaskService;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +31,9 @@ class TaskControllerTest {
     @Mock
     private TaskService taskService;
 
+    @Mock
+    private TaskCommentService taskCommentService;
+
     @InjectMocks
     private TaskController taskController;
 
@@ -37,6 +44,8 @@ class TaskControllerTest {
         Model model = new ExtendedModelMap();
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        when(taskService.getSelectableEmployees()).thenReturn(List.of());
+        when(taskCommentService.getCommentsByTaskId(7L)).thenReturn(List.of());
 
         String viewName = taskController.getTask(7L, model, response);
 
@@ -107,6 +116,8 @@ class TaskControllerTest {
         Task task = new Task();
         when(taskService.getTaskFormById(7L)).thenReturn(Optional.of(taskForm));
         when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        when(taskService.getSelectableEmployees()).thenReturn(List.of());
+        when(taskCommentService.getCommentsByTaskId(7L)).thenReturn(List.of());
         Model model = new ExtendedModelMap();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -125,6 +136,8 @@ class TaskControllerTest {
         Task task = new Task();
         when(taskService.getTaskFormById(7L)).thenReturn(Optional.of(existingTaskForm));
         when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        when(taskService.getSelectableEmployees()).thenReturn(List.of());
+        when(taskCommentService.getCommentsByTaskId(7L)).thenReturn(List.of());
         MockHttpServletResponse response = new MockHttpServletResponse();
         TaskForm submittedTaskForm = new TaskForm();
 
@@ -152,6 +165,8 @@ class TaskControllerTest {
         Task task = new Task();
         when(taskService.completeTask(7L)).thenReturn(false);
         when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        when(taskService.getSelectableEmployees()).thenReturn(List.of());
+        when(taskCommentService.getCommentsByTaskId(7L)).thenReturn(List.of());
         Model model = new ExtendedModelMap();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -160,5 +175,26 @@ class TaskControllerTest {
         assertEquals("task/task_detail", viewName);
         assertEquals(409, response.getStatus());
         assertEquals("이미 완료된 업무입니다.", model.getAttribute("message"));
+    }
+
+    /** 완료된 업무 코멘트 등록 요청 차단 */
+    @Test
+    void createTaskCommentBlocksCompletedTask() {
+        Task task = new Task();
+        TaskCommentForm commentForm = new TaskCommentForm();
+        doThrow(new TaskCommentException("content", "완료된 업무입니다.", true))
+                .when(taskCommentService).createComment(7L, commentForm);
+        when(taskService.getTaskById(7L)).thenReturn(Optional.of(task));
+        when(taskService.getSelectableEmployees()).thenReturn(List.of());
+        when(taskCommentService.getCommentsByTaskId(7L)).thenReturn(List.of());
+        Model model = new ExtendedModelMap();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        String viewName = taskController.createTaskComment(7L, commentForm, model, response);
+
+        assertEquals("task/task_detail", viewName);
+        assertEquals(409, response.getStatus());
+        assertEquals("완료된 업무입니다.", model.getAttribute("message"));
+        verify(taskCommentService).createComment(7L, commentForm);
     }
 }

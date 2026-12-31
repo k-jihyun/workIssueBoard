@@ -2,7 +2,10 @@ package com.jihyun.workissueboard.task.controller;
 
 import com.jihyun.workissueboard.task.dto.Employee;
 import com.jihyun.workissueboard.task.dto.Task;
+import com.jihyun.workissueboard.task.dto.TaskCommentForm;
 import com.jihyun.workissueboard.task.dto.TaskForm;
+import com.jihyun.workissueboard.task.service.TaskCommentService;
+import com.jihyun.workissueboard.task.service.TaskCommentService.TaskCommentException;
 import com.jihyun.workissueboard.task.service.TaskService;
 import com.jihyun.workissueboard.task.service.TaskService.TaskPage;
 import com.jihyun.workissueboard.task.service.TaskService.TaskRegistrationException;
@@ -10,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -27,10 +31,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class TaskController {
 
     private final TaskService taskService;
+    private final TaskCommentService taskCommentService;
 
-    /** 업무 서비스 주입 */
-    public TaskController(TaskService taskService) {
+    /** 업무·코멘트 서비스 주입 */
+    public TaskController(TaskService taskService, TaskCommentService taskCommentService) {
         this.taskService = taskService;
+        this.taskCommentService = taskCommentService;
     }
 
     /** 업무 목록 페이지 표시 */
@@ -53,12 +59,54 @@ public class TaskController {
         return taskService.getTaskById(taskId)
                 .map(task -> {
                     model.addAttribute("task", task);
+                    addTaskCommentAttributes(taskId, model, new TaskCommentForm(), null);
                     return "task/task_detail";
                 })
                 .orElseGet(() -> {
                     response.setStatus(HttpStatus.NOT_FOUND.value());
                     return "task/task_not_found";
                 });
+    }
+
+    /** 업무 코멘트 등록 */
+    @PostMapping("/tasks/{taskId}/comments")
+    public String createTaskComment(
+            @PathVariable Long taskId,
+            @ModelAttribute TaskCommentForm commentForm,
+            Model model,
+            HttpServletResponse response) {
+        try {
+            taskCommentService.createComment(taskId, commentForm);
+        } catch (TaskCommentException exception) {
+            response.setStatus(exception.isConflict()
+                    ? HttpStatus.CONFLICT.value()
+                    : HttpStatus.BAD_REQUEST.value());
+            return renderTaskDetail(
+                    taskId, commentForm, null, exception.getMessage(), model, response);
+        }
+
+        return "redirect:/tasks/" + taskId;
+    }
+
+    /** 업무 코멘트 수정 */
+    @PostMapping("/tasks/{taskId}/comments/{commentId}")
+    public String updateTaskComment(
+            @PathVariable Long taskId,
+            @PathVariable Long commentId,
+            @ModelAttribute TaskCommentForm commentForm,
+            Model model,
+            HttpServletResponse response) {
+        try {
+            taskCommentService.updateComment(taskId, commentId, commentForm);
+        } catch (TaskCommentException exception) {
+            response.setStatus(exception.isConflict()
+                    ? HttpStatus.CONFLICT.value()
+                    : HttpStatus.BAD_REQUEST.value());
+            return renderTaskDetail(
+                    taskId, commentForm, commentId, exception.getMessage(), model, response);
+        }
+
+        return "redirect:/tasks/" + taskId;
     }
 
     /** 업무 등록 화면 표시 */
@@ -168,9 +216,59 @@ public class TaskController {
                     response.setStatus(HttpStatus.CONFLICT.value());
                     model.addAttribute("task", task);
                     model.addAttribute("message", message);
+                    addTaskCommentAttributes(taskId, model, new TaskCommentForm(), null);
                     return "task/task_detail";
                 })
                 .orElseGet(() -> showTaskNotFound(response));
+    }
+
+    /** 업무 상세 화면과 코멘트 표시 */
+    private String renderTaskDetail(
+            Long taskId,
+            TaskCommentForm commentForm,
+            Long commentEditId,
+            String message,
+            Model model,
+            HttpServletResponse response) {
+        return taskService.getTaskById(taskId)
+                .map(task -> {
+                    model.addAttribute("task", task);
+                    model.addAttribute("message", message);
+                    addTaskCommentAttributes(taskId, model, commentForm, commentEditId);
+                    return "task/task_detail";
+                })
+                .orElseGet(() -> showTaskNotFound(response));
+    }
+
+    /** 코멘트 목록과 입력 모델 표시 */
+    private void addTaskCommentAttributes(
+            Long taskId,
+            Model model,
+            TaskCommentForm commentForm,
+            Long commentEditId) {
+        model.addAttribute("taskComments", taskCommentService.getCommentsByTaskId(taskId));
+        model.addAttribute(
+                "commentForm",
+                commentEditId == null ? commentForm : new TaskCommentForm());
+        model.addAttribute("commentEditId", commentEditId);
+        model.addAttribute(
+                "commentEditContent",
+                commentEditId == null ? null : commentForm.getContent());
+        List<Employee> selectableEmployees = taskService.getSelectableEmployees();
+        Map<String, List<Employee>> employeeGroups = selectableEmployees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getTeamName,
+                        TreeMap::new,
+                        Collectors.toList()));
+        model.addAttribute("employeeGroups", employeeGroups);
+        model.addAttribute(
+                "commentAuthorName",
+                selectableEmployees.stream()
+                        .filter(employee -> Objects.equals(
+                                employee.getEmployeeId(), commentForm.getAuthorId()))
+                        .map(Employee::getEmployeeName)
+                        .findFirst()
+                        .orElse(""));
     }
 
     /** 수정 화면 모델에 기존 화면 상태 추가 */

@@ -6,3 +6,24 @@ main > dl > dd:first-of-type {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.task_comments {
+    margin-top: 2rem;
+}
+
+.task_comment {
+    margin-bottom: 1rem;
+}
+
+.comment_content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comment_edited {
+    margin-left: 0.5rem;
+}
+
+.comment_edit_form[hidden] {
+    display: none;
+}

@@ -41,6 +41,89 @@
             <dd th:text="${task.updatedAtDisplay}"></dd>
         </th:block>
     </dl>
+
+    <section class="task_comments" aria-labelledby="taskCommentsTitle">
+        <h2 id="taskCommentsTitle">코멘트(이력)</h2>
+        <p th:if="${#lists.isEmpty(taskComments)}">등록된 코멘트가 없습니다.</p>
+        <ol>
+            <li class="task_comment" th:each="taskComment : ${taskComments}">
+                <p>
+                    <span class="comment_author_name" th:text="${taskComment.authorName}">작성자</span>
+                    <time th:text="${taskComment.createdAtDisplay}">작성 시각</time>
+                    <span class="comment_edited" th:if="${taskComment.edited}">수정됨</span>
+                </p>
+                <p class="comment_content" th:text="${taskComment.content}">코멘트 내용</p>
+                <button th:if="${task.taskStatus == '진행중'}"
+                        class="comment_edit_button"
+                        type="button"
+                        th:attr="aria-controls=|commentEditForm-${taskComment.taskCommentId}|">수정</button>
+                <form th:if="${task.taskStatus == '진행중'}"
+                      class="comment_edit_form"
+                      th:id="|commentEditForm-${taskComment.taskCommentId}|"
+                      th:hidden="${commentEditId != taskComment.taskCommentId}"
+                      th:action="@{/tasks/{taskId}/comments/{commentId}(taskId=${task.taskId},commentId=${taskComment.taskCommentId})}"
+                      method="post">
+                    <label th:for="|commentEditContent-${taskComment.taskCommentId}|">코멘트 수정</label>
+                    <textarea th:id="|commentEditContent-${taskComment.taskCommentId}|"
+                              name="content"
+                              maxlength="500"
+                              required
+                              th:text="${commentEditId == taskComment.taskCommentId and commentEditContent != null ? commentEditContent : taskComment.content}"></textarea>
+                    <button type="submit">저장</button>
+                </form>
+            </li>
+        </ol>
+
+        <form th:if="${task.taskStatus == '진행중'}"
+              class="comment_form"
+              th:action="@{/tasks/{taskId}/comments(taskId=${task.taskId})}"
+              method="post">
+            <div>
+                <label for="commentAuthorName">작성자</label>
+                <input id="commentAuthorName"
+                       type="text"
+                       th:value="${commentAuthorName}"
+                       readonly
+                       required
+                       tabindex="0"
+                       aria-haspopup="dialog">
+                <input id="commentAuthorId"
+                       type="hidden"
+                       name="authorId"
+                       th:value="${commentForm.authorId}">
+            </div>
+            <div>
+                <label for="commentContent">코멘트</label>
+                <textarea id="commentContent"
+                          name="content"
+                          maxlength="500"
+                          required
+                          th:text="${commentForm.content}"></textarea>
+            </div>
+            <button type="submit">등록</button>
+        </form>
+        <dialog th:if="${task.taskStatus == '진행중'}"
+                id="commentEmployeeDialog"
+                aria-labelledby="commentEmployeeDialogTitle">
+            <h3 id="commentEmployeeDialogTitle">작성자 선택</h3>
+            <details th:each="team : ${employeeGroups}">
+                <summary th:text="${team.key}">팀 이름</summary>
+                <ul>
+                    <li th:each="employee : ${team.value}">
+                        <button type="button"
+                                class="comment_employee_option"
+                                th:attr="data-employee-id=${employee.employeeId},data-employee-name=${employee.employeeName}"
+                                th:text="${employee.employeeName}">사원 이름</button>
+                    </li>
+                </ul>
+            </details>
+            <p th:if="${#maps.isEmpty(employeeGroups)}">선택 가능한 재직 사원이 없습니다.</p>
+            <form method="dialog">
+                <button type="submit">닫기</button>
+            </form>
+        </dialog>
+    </section>
 </main>
+<script th:src="@{/js/task_comment.js}" defer></script>
 </body>
 </html>
